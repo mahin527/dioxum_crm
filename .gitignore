@@ -1,2 +1,5 @@
 web/target/
 server/target/
+.env
+web/.env
+server/.env
