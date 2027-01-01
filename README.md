@@ -1,5 +1,20 @@
 # Dioxum CRM
 
+## 0. Setup
+
+Copy the example env file and fill it in:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and set at least these two values:
+
+- `JWT_SECRET` — any random string of 32 or more characters
+- `ADMIN_PASSWORD` — the password for the first admin account
+
+Everything else has a working default for local development. `.env` is gitignored, so your local values never leave your machine.
+
 ## 1. Start Postgres in Docker
 
 ```bash
