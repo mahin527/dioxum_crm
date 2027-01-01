@@ -8,7 +8,7 @@ docker run --name dioxum-postgres \
   -e POSTGRES_PASSWORD=crm-password \
   -e POSTGRES_DB=crm \
   -p 5432:5432 \
-  -d postgres:17
+  -d postgres:18-alpine
 ```
 
 Check it is running:
