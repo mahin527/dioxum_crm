@@ -3,6 +3,7 @@
 // Startup order read config -> connect to Postgres -> run migration
 // Create the first admin (if needed)
 mod config;
+mod error;
 use crate::config::Config;
 // a pool is something that keeps a few database connections open and shares them
 use sqlx::postgres::PgPoolOptions;

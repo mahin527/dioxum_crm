@@ -399,6 +399,7 @@ dependencies = [
  "chrono",
  "dotenvy",
  "jsonwebtoken",
+ "serde_json",
  "sqlx",
  "tokio",
  "tower-http",
