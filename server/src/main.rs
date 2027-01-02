@@ -7,6 +7,7 @@ mod error;
 mod handlers;
 mod routes;
 mod state;
+mod validation;
 use crate::config::Config;
 use crate::state::AppState;
 
