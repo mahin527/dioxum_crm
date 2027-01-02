@@ -5,8 +5,11 @@
 mod config;
 mod error;
 mod handlers;
+mod routes;
 mod state;
 use crate::config::Config;
+use crate::state::AppState;
+
 // a pool is something that keeps a few database connections open and shares them
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
@@ -38,5 +41,23 @@ async fn main() {
         .await
         .expect("Failed to run migrations!");
 
-    tracing::info!("database is ready!")
+    tracing::info!("database is ready!");
+
+    let state = AppState {
+        db,
+        jwt_secret: config.jwt_secret,
+    };
+
+    let app = routes::router(state);
+
+    let address = format!("0.0.0.0:{}", config.port);
+    let listener = tokio::net::TcpListener::bind(&address)
+        .await
+        .expect("Could not bind to the port");
+
+    tracing::info!("listening on {}", address);
+
+    axum::serve(listener, app)
+        .await
+        .expect("Could not start the server!");
 }
