@@ -1,5 +1,7 @@
 // One error type for the whole API
 
+use std::fmt::format;
+
 use axum::{
     Json,
     http::StatusCode,
@@ -72,13 +74,47 @@ impl From<sqlx::Error> for AppError {
     }
 }
 
+// TODO: This is actually a validation task. Once you create `validation.rs`, move it there.
 pub fn one_of(value: &str, allowed: &[&str], field: &str) -> AppResult<()> {
     if allowed.contains(&value) {
         Ok(())
     } else {
         Err(AppError::BadRequest(format!(
-            "{field} must be one of: {} ",
+            "{field} must be one of: {}",
             allowed.join(", ")
         )))
+    }
+}
+
+pub fn require<'a>(value: &'a str, field: &str) -> AppResult<&'a str> {
+    let value = value.trim();
+    if value.is_empty() {
+        Err(AppError::BadRequest(format!("{field} is required!")))
+    } else {
+        Ok(value)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    // blank text should be rejected
+    fn blank_text_rejected() {
+        assert!(require(" ", "Name").is_err());
+        assert!(require("Sarah", "Name").is_ok());
+    }
+
+    #[test]
+    // only listed values should pass
+    fn only_listed_values_pass() {
+        assert!(one_of("Sarah", &["Sarah", "John"], "Name").is_ok());
+        assert!(one_of("Mary", &["Sarah", "John"], "Name").is_err());
+    }
+
+    #[test]
+    fn case_must_match_exactly() {
+        assert!(one_of("won", &["Won"], "Stage").is_err());
     }
 }
