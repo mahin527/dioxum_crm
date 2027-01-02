@@ -71,3 +71,14 @@ impl From<sqlx::Error> for AppError {
         }
     }
 }
+
+pub fn one_of(value: &str, allowed: &[&str], field: &str) -> AppResult<()> {
+    if allowed.contains(&value) {
+        Ok(())
+    } else {
+        Err(AppError::BadRequest(format!(
+            "{field} must be one of: {} ",
+            allowed.join(", ")
+        )))
+    }
+}
