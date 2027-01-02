@@ -52,7 +52,8 @@ impl AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = self.status_and_message();
-        (status, Json(json!({ "error": message }))).into_response()
+        // (status, Json(json!({ "error": message }))).into_response()
+        IntoResponse::into_response((status, Json(json!({ "error": message }))))
     }
 }
 
