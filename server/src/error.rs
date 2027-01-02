@@ -59,23 +59,22 @@ impl IntoResponse for AppError {
 
 impl From<sqlx::Error> for AppError {
     fn from(err: sqlx::Error) -> Self {
-        match &err {
-            // row not found -> 404
+        match err {
+            // a query found no row -> 404
             sqlx::Error::RowNotFound => AppError::NotFound("Record"),
-            sqlx::Error::Database(db) => {
-                // breaking UNIQUE rule -> 409
-                if db.is_unique_violation() {
-                    AppError::Conflict("Record already exists".to_string())
-                // breaking a CHECK / FK rule -> 400
-                } else if db.is_check_violation() || db.is_foreign_key_violation() {
-                    AppError::BadRequest("Invalid input".to_string())
-                // any other database error -> 500
-                } else {
-                    AppError::Internal(err.to_string())
-                }
+
+            // constraint violations are the client's fault, not ours
+            sqlx::Error::Database(db) if db.is_unique_violation() => {
+                AppError::Conflict("Record already exists".to_string())
             }
-            // Anything else -> 500
-            _ => AppError::Internal(err.to_string()),
+            sqlx::Error::Database(db)
+                if db.is_check_violation() || db.is_foreign_key_violation() =>
+            {
+                AppError::BadRequest("Invalid input".to_string())
+            }
+
+            // anything else is an unexpected failure: logged, never shown to the client
+            other => AppError::Internal(other.to_string()),
         }
     }
 }
