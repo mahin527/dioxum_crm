@@ -1,7 +1,4 @@
 // One error type for the whole API
-
-use std::fmt::format;
-
 use axum::{
     Json,
     http::StatusCode,
@@ -21,20 +18,23 @@ pub enum AppError {
 
 pub type AppResult<T> = Result<T, AppError>;
 
-impl IntoResponse for AppError {
-    fn into_response(self) -> Response {
-        let (status, message) = match self {
+impl AppError {
+    /// HTTP status code and client-facing message for this error.
+    ///
+    /// Internal details (500s) are logged server-side and never sent to the client.
+    fn status_and_message(self) -> (StatusCode, String) {
+        match self {
             // 400
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             // 401
-            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "Please sign in".to_string()),
+            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "Please sign in.".to_string()),
             // 403
             AppError::Forbidden => (
                 StatusCode::FORBIDDEN,
-                "You do not have access to this resource".to_string(),
+                "You do not have access to this resource.".to_string(),
             ),
             // 404
-            AppError::NotFound(msg) => (StatusCode::NOT_FOUND, format!("{msg} not found")),
+            AppError::NotFound(what) => (StatusCode::NOT_FOUND, format!("{what} not found.")),
             // 409
             AppError::Conflict(msg) => (StatusCode::CONFLICT, msg),
             // 500
@@ -42,11 +42,16 @@ impl IntoResponse for AppError {
                 tracing::error!("internal error: {msg}");
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    "Something went wrong!".to_string(),
+                    "Something went wrong.".to_string(),
                 )
             }
-        };
+        }
+    }
+}
 
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        let (status, message) = self.status_and_message();
         (status, Json(json!({ "error": message }))).into_response()
     }
 }
