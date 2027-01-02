@@ -4,6 +4,8 @@
 // Create the first admin (if needed)
 mod config;
 mod error;
+mod handlers;
+mod state;
 use crate::config::Config;
 // a pool is something that keeps a few database connections open and shares them
 use sqlx::postgres::PgPoolOptions;
