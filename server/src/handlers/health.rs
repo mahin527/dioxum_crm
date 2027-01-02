@@ -12,5 +12,5 @@ pub async fn health() -> Json<Value> {
 // With database, it works without exposing it
 pub async fn ready(State(state): State<AppState>) -> AppResult<Json<Value>> {
     sqlx::query("SELECT 1").execute(&state.db).await?;
-    Ok(Json(json!({"status": "ok"})))
+    Ok(Json(json!({"status": "ok", "database": "ready"})))
 }
